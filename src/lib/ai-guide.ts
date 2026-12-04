@@ -62,11 +62,12 @@ Retry network errors and 5xx. Do not retry 4xx, with the two exceptions marked b
 | none (network error) | none | Yes, with the same \`Idempotency-Key\`. If you return an error to your own client, use 502. |
 | 500 | \`application_error\` | Yes, with the same \`Idempotency-Key\`. |
 | 429 | \`rate_limit_exceeded\` | Exception: yes, after the \`retry-after\` header (seconds). |
-| 409 | \`concurrent_idempotent_requests\` | Exception: yes, shortly. The same key is still being processed. |
+| 409 | \`concurrent_idempotent_requests\` | mailmeow never sends it (a duplicate in flight waits and gets the same \`id\`); if your code was written for Resend, keeping it retryable is harmless. |
 | 429 | \`daily_quota_exceeded\` | No. The email would pass the account's daily limit (100 a day to start; every \`to\`, \`cc\` and \`bcc\` address counts as one). Nothing was saved. Do not retry until the time in \`message\` (midnight UTC). Tell the user. |
 | 429 | \`monthly_quota_exceeded\` | No. A Free account reached its monthly limit. Nothing was saved. Sending starts again on the 1st (00:00 UTC), or the user upgrades. Tell the user. |
 | 409 | \`invalid_idempotent_request\` | No. Same key, different body. |
 | 422 | \`validation_error\` | No. \`message\` names the field. |
+| 422 | \`recipient_suppressed\` | No. Every recipient is suppressed (bounce or complaint); nothing was sent. |
 | 400 | \`invalid_request\` | No. Fix the JSON or the query. |
 | 401 | \`missing_api_key\` | No. Add the \`Authorization: Bearer\` header. |
 | 403 | \`invalid_api_key\`, \`invalid_from_address\`, \`browser_request_blocked\`, \`restricted_api_key\`, \`account_paused\` | No. See rules 1, 6 and 7, and [Errors](/en/errors/). |

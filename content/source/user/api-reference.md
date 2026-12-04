@@ -203,8 +203,9 @@ Errors always have this shape:
 | 404 | `not_found` | Check the id |
 | 405 | `method_not_allowed` | Use the method shown in the docs for this endpoint |
 | 409 | `invalid_idempotent_request` | You reused an `Idempotency-Key` with a different body |
-| 409 | `concurrent_idempotent_requests` | The same key is still being processed; retry shortly |
+| 409 | `concurrent_idempotent_requests` | Resend sends this; mailmeow never does. A second request with the same key while the first is still running waits for it and gets the same `id`. Code written for Resend can keep treating it as retryable |
 | 422 | `validation_error` | Read `message`; it names the field |
+| 422 | `recipient_suppressed` | Every `to`, `cc` and `bcc` address is on your suppression list (a hard bounce or a spam complaint), so nothing was saved or sent. This is final: don't retry. Send to a different address, or remove the address from the suppression list in the dashboard if it is a mistake. An email with only some suppressed addresses is still accepted, and the suppressed ones are skipped |
 | 429 | `rate_limit_exceeded` | Wait for the `retry-after` seconds, then retry |
 | 429 | `daily_quota_exceeded` | This email would pass the account's daily limit (100 emails a day to start). Every `to`, `cc` and `bcc` address counts as one email, so an email to 5 people uses 5. An email that lands exactly on the limit is sent. Nothing was saved. In test mode the same code means 1,000 recipients a day. Don't retry until the time in `message`: midnight UTC, 07:00 in Thailand. Contact us to raise the limit |
 | 429 | `monthly_quota_exceeded` | This email would pass a Free account's monthly limit. Recipients count as above. Nothing was saved. Sending starts again on the 1st (00:00 UTC), or upgrade. Paid plans keep sending past their monthly limit |

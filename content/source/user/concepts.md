@@ -107,7 +107,8 @@ Statuses only move forward. A late `sent` event never replaces `delivered`.
 When an address bounces permanently or marks you as spam, we stop sending to it. This protects your domain's reputation: repeated sends to bad addresses are the fastest way into the spam folder.
 
 - Suppressions are per account.
-- Sending to a suppressed address still returns an `id`. The email gets status `suppressed`, and a `email.suppressed` webhook fires.
+- If only some of an email's recipients are suppressed, it still returns an `id`. We skip the suppressed addresses and send to the rest. If none are left, the email gets status `suppressed`, and a `email.suppressed` webhook fires.
+- If every recipient (`to`, `cc` and `bcc`) is already suppressed when you send, we refuse the request with `422 recipient_suppressed`. Nothing is saved, nothing counts toward your limit, and no `id` is returned. This is final: don't retry. Over SMTP the reply is `550 5.1.1`. The same request with an `Idempotency-Key` we already accepted returns the first `id`, as always.
 - To remove an address (for example, a typo that got fixed), use the dashboard.
 - A suppression stays until you remove it, even after the email that caused it is deleted (see [Retention](#retention)).
 
